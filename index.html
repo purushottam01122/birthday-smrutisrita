@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For Smrutisrita</title>
+<title>Ma&#39;am</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Parisienne&family=Jost:wght@300;400;500&display=swap">
@@ -224,6 +224,38 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
 .paper h3{font-family:var(--script);font-size:clamp(2rem,5vw,2.8rem);color:var(--rose-deep);margin-bottom:1.2rem}
 .paper p{font-family:var(--display);font-size:1.06rem;line-height:1.95;margin-bottom:1.1rem;color:#5A2739}
 .sign{font-family:var(--script);font-size:1.9rem;color:var(--rose-deep);text-align:right;margin-top:1.6rem}
+
+/* the line that should stop her eye */
+.pull{
+  position:relative;overflow:hidden;text-align:center;
+  margin:2.1rem 0;padding:1.7rem 1.5rem 1.5rem;border-radius:6px;
+  border-top:1px solid rgba(192,74,114,.30);
+  border-bottom:1px solid rgba(192,74,114,.30);
+  background:linear-gradient(103deg,rgba(233,190,99,.22) 0%,rgba(240,121,155,.17) 48%,rgba(233,190,99,.22) 100%);
+  box-shadow:0 0 0 0 rgba(233,190,99,0);
+  transition:box-shadow .9s ease .2s;
+}
+.pull.lit{box-shadow:0 0 0 1px rgba(233,190,99,.45), 0 12px 34px rgba(192,74,114,.16)}
+.pull::before{
+  content:"\201C";position:absolute;top:-.16em;left:.4rem;
+  font-family:var(--display);font-size:4.4rem;line-height:1;
+  color:rgba(192,74,114,.20);pointer-events:none;
+}
+.pull::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.72) 50%,transparent 68%);
+  transform:translateX(-120%);
+}
+.pull.lit::after{animation:sheen 1.6s ease-out .25s 1}
+@keyframes sheen{to{transform:translateX(120%)}}
+.pull-text{
+  position:relative;font-family:var(--script);
+  font-size:clamp(1.45rem,4.6vw,2.05rem);line-height:1.4;
+  color:var(--rose-deep);
+}
+.pull-flourish{display:block;margin-top:.55rem;font-size:1.05rem;opacity:0;transition:opacity .8s ease .3s}
+.pull.lit .pull-flourish{opacity:1}
+#typed{overflow-anchor:none}
 #typed::after{content:"|";animation:caret .9s steps(1) infinite;color:var(--rose)}
 #typed.done::after{content:""}
 @keyframes caret{50%{opacity:0}}
@@ -310,7 +342,7 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
 <div id="seal">
   <button class="seal-inner" id="openBtn">
     <span class="wax" aria-hidden="true"><span>S</span></span>
-    <span class="seal-name">A little something for Smrutisrita</span>
+    <span class="seal-name">A little something</span>
     <span class="seal-cue">Tap to open</span>
   </button>
 </div>
@@ -452,7 +484,7 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
 
   /* ============ EDIT ME: the letter ============ */
   
-  var LETTER = "Happy birthday to my dear, kind-hearted Maam! 🎂🎉😊❤️\n\nFor me, you are all the possibles meaning of this beautiful phrase: “You contain a beautiful harmony in your heart.” 🌸💖\n\nI wish you good health, happiness, peace, and, most importantly, the success you have worked so hard for. 🌸✨ I truly believe you will succeed soon. 🤞❤️🏆\n\nAgain, Happy birthday to my dear, Ma’am! 🎂❤️🥳💫✨⭐🌈🎊🎉";
+  var LETTER = "Happy birthday to my dear, kind-hearted Maam! 🎂🎉😊❤️\n\nFor me, you are all the possibles meaning of this beautiful phrase:\n\n>You contain a beautiful harmony in your heart.\n\nI wish you good health, happiness, peace, and, most importantly, the success you have worked so hard for. 🌸✨ I truly believe you will succeed soon. 🤞❤️🏆\n\nAgain, Happy birthday to my dear, Ma’am! 🎂❤️🥳💫✨⭐🌈🎊🎉";
 
   /* ---------- build the nine cards ---------- */
   var deck = document.getElementById("deck");
@@ -599,94 +631,210 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
   }
   window.addEventListener("resize", function(){ if(running) resize(); });
 
-  /* ---------- music: Happy Birthday, music-box style ---------- */
-  var ac = null, musicOn = false, timers = [];
-  var N = {G4:392.00, A4:440.00, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99};
-  var TUNE = [
-    ["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
-    ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
-    ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",1],
-    ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]
+  /* ---------- music: "Happy Birthday" as a music-box waltz ---------- */
+  var ac = null, master = null, comp = null, musicOn = false, loopTimer = null, voices = [];
+
+  var P = {
+    F2:87.31, G2:98.00, C3:130.81, E3:164.81, G3:196.00,
+    A3:220.00, B3:246.94, C4:261.63, D4:293.66, F4:349.23,
+    G4:392.00, A4:440.00, B4:493.88, C5:523.25, D5:587.33,
+    E5:659.25, F5:698.46, G5:783.99
+  };
+
+  /* 3/4 time. [beat, pitch, beats] — opens on the two-quaver pickup */
+  var MELODY = [
+    [0,"G4",.5],[.5,"G4",.5],[1,"A4",1],[2,"G4",1],[3,"C5",1],[4,"B4",2],
+    [6,"G4",.5],[6.5,"G4",.5],[7,"A4",1],[8,"G4",1],[9,"D5",1],[10,"C5",2],
+    [12,"G4",.5],[12.5,"G4",.5],[13,"G5",1],[14,"E5",1],[15,"C5",1],
+    [16,"B4",1],[17,"A4",1],[18,"F5",.5],[18.5,"F5",.5],
+    [19,"E5",1],[20,"C5",1],[21,"D5",1],[22,"C5",3]
   ];
-  function note(freq, at, dur){
-    var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain();
-    o.type = "triangle"; o2.type = "sine";
-    o.frequency.value = freq; o2.frequency.value = freq*2; o2.detune.value = 6;
-    g2.gain.value = .18;
-    o2.connect(g2); g2.connect(g); o.connect(g); g.connect(ac.destination);
-    g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(.16, at + .02);
-    g.gain.exponentialRampToValueAtTime(.0008, at + dur*.95);
-    o.start(at); o2.start(at); o.stop(at + dur); o2.stop(at + dur);
+
+  /* the oom-pah-pah underneath — this is what makes it feel like a waltz */
+  var CHORDS = {
+    C:  {bass:"C3", notes:["E3","G3","C4"]},
+    G7: {bass:"G2", notes:["B3","D4","F4"]},
+    F:  {bass:"F2", notes:["A3","C4","F4"]}
+  };
+  var HARMONY = [
+    [1,"C",3],[4,"G7",3],[7,"G7",3],[10,"C",3],
+    [13,"C",3],[16,"G7",3],[19,"F",2],[21,"G7",1],[22,"C",3]
+  ];
+
+  var BEAT = .56, TUNE_BEATS = 25;
+
+  function buildAudio(){
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6;
+    comp.attack.value = .003;  comp.release.value = .25;
+    comp.connect(ac.destination);
+
+    master = ac.createGain();
+    master.gain.value = 1;
+    master.connect(comp);
+
+    /* a little room, so it reads as an instrument rather than a beep */
+    var delay = ac.createDelay(1), fb = ac.createGain(),
+        damp = ac.createBiquadFilter(), wet = ac.createGain();
+    delay.delayTime.value = .27; fb.gain.value = .24; wet.gain.value = .18;
+    damp.type = "lowpass"; damp.frequency.value = 2400;
+    master.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(damp); damp.connect(wet); wet.connect(comp);
   }
+
+  /* one struck note: a few fast-decaying partials = music box / celesta */
+  function tone(freq, at, dur, role){
+    var peak, wave, partials;
+    if(role === "mel"){        peak = .26; wave = "sine";     partials = [[1,1],[2,.30],[3.02,.11],[5.41,.05]]; }
+    else if(role === "bass"){  peak = .20; wave = "triangle"; partials = [[1,1],[2,.16]]; }
+    else {                     peak = .075; wave = "sine";    partials = [[1,1],[2,.13]]; }
+
+    var g = ac.createGain();
+    g.connect(master);
+    g.gain.setValueAtTime(.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + .012);
+    g.gain.exponentialRampToValueAtTime(.0006, at + dur);
+
+    var stopAt = at + dur + .05;
+    partials.forEach(function(pt){
+      var o = ac.createOscillator(), pg = ac.createGain();
+      o.type = wave;
+      o.frequency.value = freq * pt[0];
+      pg.gain.value = pt[1];
+      o.connect(pg); pg.connect(g);
+      o.start(at); o.stop(stopAt);
+      o.__end = stopAt;
+      voices.push(o);
+    });
+  }
+
   function playTune(){
-    if(!ac) return;
-    var beat = .52, t = ac.currentTime + .12, total = 0;
-    TUNE.forEach(function(n){ note(N[n[0]], t + total*beat, n[1]*beat*1.05); total += n[1]; });
-    timers.push(setTimeout(function(){ if(musicOn) playTune(); }, (total*beat + 1.6)*1000));
+    if(!ac || !musicOn) return;
+    var now = ac.currentTime;
+    voices = voices.filter(function(o){ return o.__end > now; });   // drop notes that already died
+    var t0 = now + .15;
+
+    MELODY.forEach(function(n){
+      tone(P[n[1]], t0 + n[0]*BEAT, Math.max(.55, Math.min(n[2]*BEAT*1.9, 2.8)), "mel");
+    });
+
+    HARMONY.forEach(function(h){
+      var ch = CHORDS[h[1]];
+      tone(P[ch.bass], t0 + h[0]*BEAT, BEAT*1.5, "bass");          /* oom */
+      for(var b = 1; b < h[2]; b++){                                /* pah pah */
+        ch.notes.forEach(function(nm){
+          tone(P[nm], t0 + (h[0]+b)*BEAT, BEAT*.75, "chord");
+        });
+      }
+    });
+
+    loopTimer = setTimeout(function(){ if(musicOn) playTune(); }, (TUNE_BEATS*BEAT + 2.4)*1000);
   }
-  function stopTune(){ timers.forEach(clearTimeout); timers = []; }
+
+  /* stop for real: silence what is already scheduled, not just the next repeat */
+  function stopTune(){
+    clearTimeout(loopTimer); loopTimer = null;
+    if(!ac) return;
+    var now = ac.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(.0001, now + .12);   /* short fade, no click */
+    voices.forEach(function(o){ try{ o.stop(now + .14); }catch(e){} });
+    voices = [];
+  }
+
   var musicBtn = document.getElementById("music");
   function setMusic(on){
     musicOn = on;
     musicBtn.classList.toggle("playing", on);
     musicBtn.innerHTML = on ? "&#9835;" : "&#9834;";
-    musicBtn.setAttribute("aria-label", on ? "Pause birthday music" : "Play birthday music");
+    musicBtn.setAttribute("aria-label", on ? "Turn the music off" : "Turn the music on");
+    musicBtn.title = on ? "Music on" : "Music off";
     if(on){
-      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(!ac) buildAudio();
       if(ac.state === "suspended") ac.resume();
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setValueAtTime(1, ac.currentTime);
       playTune();
-    } else { stopTune(); }
+    } else {
+      stopTune();
+    }
   }
   musicBtn.addEventListener("click", function(){ setMusic(!musicOn); });
 
   /* ---------- cake ---------- */
   var cake = document.getElementById("cake"), cakeMsg = document.getElementById("cakeMsg"), blown = false;
+  var CAKE_MSG = cakeMsg.innerHTML, cakeRun = 0;
   cake.addEventListener("click", function(){
     if(blown) return;
     blown = true;
+    var run = ++cakeRun;
     cake.classList.add("out");
     cakeMsg.style.opacity = "0";
     var r = cake.getBoundingClientRect();
     setTimeout(function(){
-      cakeMsg.textContent = "Wish locked in. ✨ May this be the year it says yes.";
+      if(run !== cakeRun) return;      // a replay landed before the smoke cleared
+      cakeMsg.textContent = "Happy Birthday Maam, Haaaappppy Birthday Smrutisrita Maam .......";
       cakeMsg.style.opacity = "1";
       burst(r.left + r.width/2, r.top + r.height*0.18, reduce ? 40 : 140);
     }, 380);
   });
 
   /* ---------- letter typing ---------- */
-  var typedEl = document.getElementById("typed"), typedStarted = false, typedDone = false;
+  var typedEl = document.getElementById("typed"), typedStarted = false, typedDone = false, letterRun = 0;
+
+  /* a paragraph beginning with ">" becomes the pull-quote */
+  function makeBlock(raw){
+    if(raw.charAt(0) === ">"){
+      var bq = document.createElement("blockquote"), sp = document.createElement("span"), fl = document.createElement("span");
+      bq.className = "pull"; sp.className = "pull-text"; fl.className = "pull-flourish";
+      fl.textContent = "\ud83c\udf38\ud83d\udc96";
+      bq.appendChild(sp); bq.appendChild(fl);
+      return {el:bq, target:sp, quote:true, text:raw.slice(1)};
+    }
+    var p = document.createElement("p");
+    return {el:p, target:p, quote:false, text:raw};
+  }
+
   function finishLetter(){
+    letterRun++;                 // cancel anything still typing
     typedDone = true;
     typedEl.textContent = "";
-    LETTER.split("\n\n").forEach(function(par){
-      var p = document.createElement("p"); p.textContent = par; typedEl.appendChild(p);
+    LETTER.split("\n\n").forEach(function(raw){
+      var b = makeBlock(raw);
+      b.target.textContent = b.text;
+      if(b.quote) b.el.classList.add("lit");
+      typedEl.appendChild(b.el);
     });
     typedEl.classList.add("done");
   }
+
   function typeLetter(){
     if(typedStarted) return;
     typedStarted = true;
-    if(reduce){
-      LETTER.split("\n\n").forEach(function(par){
-        var p = document.createElement("p"); p.textContent = par; typedEl.appendChild(p);
-      });
-      typedEl.classList.add("done");
-      return;
-    }
-    var p = document.createElement("p"); typedEl.appendChild(p);
-    var i = 0;
-    (function tick(){
-      if(typedDone) return;
-      if(i >= LETTER.length){ typedDone = true; typedEl.classList.add("done"); return; }
-      var ch = LETTER[i];
-      if(ch === "\n" && LETTER[i+1] === "\n"){
-        p = document.createElement("p"); typedEl.appendChild(p); i += 2;
-      } else { p.textContent += ch; i++; }
-      setTimeout(tick, ch === "." ? 130 : (ch === "," ? 65 : 11));
+    if(reduce){ finishLetter(); return; }
+    var run = ++letterRun;
+    var blocks = LETTER.split("\n\n"), bi = 0;
+    (function nextBlock(){
+      if(run !== letterRun || typedDone) return;
+      if(bi >= blocks.length){ typedDone = true; typedEl.classList.add("done"); return; }
+      var b = makeBlock(blocks[bi++]), text = b.text, i = 0;
+      typedEl.appendChild(b.el);
+      (function tick(){
+        if(run !== letterRun || typedDone) return;
+        if(i >= text.length){
+          if(b.quote) b.el.classList.add("lit");
+          setTimeout(nextBlock, b.quote ? 460 : 150);
+          return;
+        }
+        var ch = text[i++];
+        b.target.textContent += ch;
+        setTimeout(tick, ch === "." ? 130 : (ch === "," ? 65 : 11));
+      })();
     })();
   }
+
   /* impatient? tap the letter and it finishes */
   document.querySelector(".paper").addEventListener("click", function(){
     if(typedStarted && !typedDone) finishLetter();
@@ -715,7 +863,7 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
       giftPrompt = document.getElementById("giftPrompt"),
       giftNote = document.getElementById("giftNote"),
       canvas = document.getElementById("smileCanvas"),
-      opened = false, drawn = false;
+      opened = false, drawn = false, giftRun = 0;
 
   function drawSmile(){
     if(drawn) return;
@@ -794,8 +942,10 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
   box.addEventListener("click", function(){
     if(opened) return;
     opened = true;
+    var run = ++giftRun;
     box.classList.add("shake");
     setTimeout(function(){
+      if(run !== giftRun) return;      // a replay happened while the box was opening
       box.classList.remove("shake");
       box.classList.add("open");
       var r = box.getBoundingClientRect();
@@ -804,6 +954,7 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
       drawSmile();
       smileWrap.classList.add("show");
       setTimeout(function(){
+        if(run !== giftRun) return;
         box.classList.add("done");
         smileWrap.scrollIntoView({block:"center", behavior: reduce ? "auto" : "smooth"});
       }, reduce ? 0 : 700);
@@ -860,9 +1011,45 @@ body.opened .scroll-cue{animation:up .9s 1.55s both}
     setTimeout(function(){ burst(window.innerWidth*.5, window.innerHeight*.42, reduce ? 30 : 110); }, 900);
   });
 
+  function replay(){
+    /* relight the candles */
+    cakeRun++;
+    blown = false;
+    cake.classList.remove("out");
+    cakeMsg.style.opacity = "1";
+    cakeMsg.innerHTML = CAKE_MSG;
+
+    /* let the letter write itself again */
+    letterRun++;
+    typedStarted = false; typedDone = false;
+    typedEl.textContent = "";
+    typedEl.classList.remove("done");
+
+    /* re-arm the gift */
+    giftRun++;                          // cancel any half-finished box opening
+    opened = false;
+    box.classList.remove("open","done","shake");
+    smileWrap.classList.remove("show");
+    giftPrompt.textContent = "Tap the box.";
+    giftNote.textContent = "";
+
+    /* let every section fade back in on the way down */
+    document.querySelectorAll(".rise").forEach(function(el){
+      el.classList.remove("in");
+      io.observe(el);
+    });
+  }
+
   document.getElementById("again").addEventListener("click", function(){
-    window.scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
     burst(window.innerWidth*.5, window.innerHeight*.6, reduce ? 30 : 90);
+    window.scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
+    /* reset only once we're back at the top — resetting mid-glide changes the
+       page height and Chrome cancels the smooth scroll */
+    var t0 = Date.now();
+    (function waitTop(){
+      if(window.scrollY <= 2 || Date.now() - t0 > 2500){ replay(); return; }
+      setTimeout(waitTop, 50);   // a timer, not rAF: this must finish even if she switches tabs
+    })();
   });
 
   resize();
